@@ -1,6 +1,7 @@
 // Shared UI helpers for the G-CEZO tools.
 const $ = id => document.getElementById(id);
 const num = id => { const v = parseFloat($(id).value); return isNaN(v) ? 0 : v; };
+const val = id => parseFloat($(id).value); // NaN when the box is empty (num gives 0)
 const fx = (v, d = 0) => (isFinite(v) ? v.toFixed(d) : '-');
 const pill = (ok, okTxt = 'OK', badTxt = 'NO') => `<span class="pill ${ok ? 'ok' : 'bad'}">${ok ? okTxt : badTxt}</span>`;
 const FT_TO_M = 0.3048;
@@ -39,12 +40,24 @@ function factorBoxes(s) {
 }
 // Returns {product, used:[[label,value],...]}
 function factorDetail(s) {
-  const used = []; let f = 1;
-  const take = (id, label) => { const v = parseFloat($(`${s}_${id}_v`).value); if ($(`${s}_${id}`).checked && v > 0) { f *= v; used.push([label, v]); } };
+  // a ticked factor that is empty or below 1 gives no factored distance (NaN); it is never skipped
+  const used = [], bad = []; let f = 1;
+  const take = (id, label) => { const v = val(`${s}_${id}_v`); if (!$(`${s}_${id}`).checked) return; if (v >= 1) { f *= v; used.push([label, v]); } else { f = NaN; bad.push(`${label} is ${isNaN(v) ? 'empty' : 'below 1'}.`); } };
   GCEZO_FACTORS.forEach(x => { if (s === 'to' ? x.to : x.ld) take(x.id, x.label); });
   take('saf', 'Safety factor');
-  return { product: f, used };
+  return { product: f, used, bad };
 }
+// Messages for empty boxes and bad factors. s: 'to' | 'ld'; more: other boxes this distance needs, [[id, name], ...]
+function perfMissing(s, more = []) {
+  const need = [[s + '_elev', 'Elevation'], [s + '_qnh', 'QNH'], [s + '_oat', 'OAT'], [s + '_rwy', 'Runway heading'], [s + '_wd', 'Wind direction'], [s + '_ws', 'Wind speed'], ...more];
+  const set = [['as_head', 'Headwind credit'], ['as_tail', 'Tailwind applied'], ['as_fph', 'Pressure altitude ft per hPa']];
+  return emptyBoxes(need.concat(set)).concat(factorDetail(s).bad);
+}
+// Boxes a result needs, [[id, name], ...] -> a message for each empty one.
+// Passengers and baggage are never listed: blank there means none (num gives 0).
+const emptyBoxes = list => list.filter(([id]) => isNaN(val(id))).map(([, n]) => `${n} is empty.`);
+const noResultHTML = (missing, what) => missing.map(m => `<div class="msg bad">${m} No ${what} result given.</div>`).join('');
+const noMathsHTML = (title, missing) => mh(title) + `<div class="eqnote"><b>${missing.join(' ')} Nothing calculated.</b></div>`;
 function factorProduct(s) { return factorDetail(s).product; }
 
 // Flight assumptions panel (wind credit, pressure-altitude rule). Shared by all pages via localStorage 'gcezo-assume'.
@@ -55,8 +68,10 @@ function assumptionsPanel(containerId, onChange) {
    <label class="f">Pressure alt ft per hPa <input id="as_fph" type="number" step="0.1" value="${GCEZO.pa.ftPerHpa}"></label>
    <label class="row"><input type="checkbox" id="as_noq" ${GCEZO.pa.noHighQnhCredit ? 'checked' : ''}> No credit for QNH above 1013 (conservative)</label></div>`;
   const upd = () => {
-    GCEZO.wind.headPct = parseFloat($('as_head').value) || 0; GCEZO.wind.tailPct = parseFloat($('as_tail').value) || 0;
-    GCEZO.pa.ftPerHpa = parseFloat($('as_fph').value) || 0; GCEZO.pa.noHighQnhCredit = $('as_noq').checked;
+    // an empty box keeps the last value stored; perfMissing then stops the distance until it is filled in
+    const keep = (id, old) => isNaN(val(id)) ? old : val(id);
+    GCEZO.wind.headPct = keep('as_head', GCEZO.wind.headPct); GCEZO.wind.tailPct = keep('as_tail', GCEZO.wind.tailPct);
+    GCEZO.pa.ftPerHpa = keep('as_fph', GCEZO.pa.ftPerHpa); GCEZO.pa.noHighQnhCredit = $('as_noq').checked;
     try { localStorage.setItem('gcezo-assume', JSON.stringify({ 'wind.headPct': GCEZO.wind.headPct, 'wind.tailPct': GCEZO.wind.tailPct, 'pa.ftPerHpa': GCEZO.pa.ftPerHpa, 'pa.noHighQnhCredit': GCEZO.pa.noHighQnhCredit })); } catch (e) {}
     onChange();
   };
@@ -141,6 +156,8 @@ const LEG_PERF = [
   [String.raw`D`, 'distance read from the POH chart (ft)'],
   [String.raw`D_{\text{lower}},\ D_{\text{upper}}`, 'distances on the two printed guide lines either side of the point'],
   [String.raw`x,\ x_{\text{lower}},\ x_{\text{upper}}`, 'the input value (temperature, pressure altitude, weight or wind) and the values of those two guide lines'],
+  [String.raw`D_{\text{ref}}`, 'distance going into a weight or wind step (ft)'],
+  [String.raw`D_{\text{low}},\ D_{\text{low},x}`, 'distance on the lowest printed guide line at its start, and at the weight or wind used (ft)'],
   [String.raw`f`, 'interpolation fraction: how far x lies between the two guide lines (0 to 1)'],
   [String.raw`D_{\text{gr}}`, 'ground roll (ft)'],
   [String.raw`D_{50}`, 'distance to (take-off) or from (landing) a height of 50 ft (ft)'],
@@ -205,6 +222,7 @@ function mathsWB(r, cat, kgTotal) {
 // p: {kind, elev, qnh, pa, oat, weight, wdir, wkt, rwy, wc, cw, chart, fac}
 function mathsPerf(p) {
   let h = mh(p.kind === 'to' ? 'Take-off' : 'Landing');
+  if (p.missing.length) return h + `<div class="eqnote"><b>${p.missing.join(' ')} No distance calculated.</b></div>`;
   const k = GCEZO.pa.ftPerHpa, raw = (1013 - p.qnh) * k;
   h += eq(String.raw`\text{PA} = h + (1013 - \text{QNH})\times ${k} = ${fx(p.elev)} + (1013 - ${fx(p.qnh, 1)})\times ${k} = ${res(fx(p.pa), 'ft')}`,
     GCEZO.pa.noHighQnhCredit && raw < 0 ? 'QNH above 1013: correction set to 0 (no credit taken).' : '');
@@ -217,22 +235,28 @@ function mathsPerf(p) {
     : eq(String.raw`V_{\text{chart}} = V_{\text{tail}}\times ${GCEZO.wind.tailPct / 100} = ${fx(-p.wc.head, 1)}\times ${GCEZO.wind.tailPct / 100} = ${res(fx(-p.cw, 1), 'kt tailwind')}`);
   h += eq(String.raw`D = (1 - f)\,D_{\text{lower}} + f\,D_{\text{upper}}, \quad f = \frac{x - x_{\text{lower}}}{x_{\text{upper}} - x_{\text{lower}}}`,
     'Each chart step: straight-line interpolation between the two nearest printed guide lines.');
-  const steps = (n, c) => eq(String.raw`D_{\text{${n}}}:\; ${fx(c.ref)}\,\text{ft} \to ${fx(c.afterWeight)}\,\text{ft} \to ${res(fx(c.dist), 'ft')}`,
-    `${n === 'gr' ? 'Ground roll' : 'Over 50 ft'}: reference line at OAT ${fx(p.oat)}&deg;C and PA ${fx(p.pa)} ft &rarr; weight ${fx(p.weight)} lb &rarr; wind ${fx(p.cw, 1)} kt.`);
+  const lim = c => (c.held.length ? `<div class="eqnote">${c.held.join('<br>')}</div>` : '');
+  const none = c => `<div class="eqnote"><b>${c.off.join('<br>')} No distance calculated.</b></div>`;
+  const lowEq = c => c.low.map(l => l.tail
+    ? eq(String.raw`D = D_{\text{ref}} + (D_{\text{low},x} - D_{\text{low}}) = ${fx(l.ref)} + (${fx(l.at)} - ${fx(l.lo)}) = ${res(fx(l.out), 'ft')}`, 'Below the lowest printed tailwind line: that line\'s increase is added.')
+    : eq(String.raw`D = \min(D_{\text{ref}},\ D_{\text{low},x}) = \min(${fx(l.ref)},\ ${fx(l.at)}) = ${res(fx(l.out), 'ft')}`, 'Below the lowest printed weight / headwind line: that line is used, with no increase.')).join('');
+  const steps = (n, c) => c.off.length ? none(c) : eq(String.raw`D_{\text{${n}}}:\; ${fx(c.ref)}\,\text{ft} \to ${fx(c.afterWeight)}\,\text{ft} \to ${res(fx(c.dist), 'ft')}`,
+    `${n === 'gr' ? 'Ground roll' : 'Over 50 ft'}: reference line at OAT ${fx(p.oat)}&deg;C and PA ${fx(p.pa)} ft &rarr; weight ${fx(c.weight)} lb &rarr; wind ${fx(c.wind, 1)} kt.`) + lowEq(c) + lim(c);
   let d50;
   if (p.kind === 'to') { h += steps('gr', p.chart.gr) + steps('50', p.chart.a50); d50 = p.chart.a50.dist; }
+  else if (p.chart.off.length) { h += none(p.chart); d50 = NaN; }
   else {
-    const l = p.chart.lines; d50 = p.chart.over50;
-    h += eq(String.raw`D_{0}\ (\text{no wind}) = ${fx(l.a50_0)}\,\text{ft}, \quad D_{\text{gr},0} = ${fx(l.gr0)}\,\text{ft}`, `Fig 5-35 (2325 lb only, no weight credit) at OAT ${fx(p.oat)}°C and PA ${fx(p.pa)} ft.`);
-    h += p.cw >= 0
-      ? eq(String.raw`D_{50} = D_0 + (D_{15\text{HW}} - D_0)\frac{V_{\text{chart}}}{15} = ${fx(l.a50_0)} + (${fx(l.a50HW15)} - ${fx(l.a50_0)})\frac{${fx(p.cw, 1)}}{15} = ${res(fx(d50), 'ft')}`)
-      : eq(String.raw`D_{50} = D_0 + (D_{5\text{TW}} - D_0)\frac{V_{\text{chart}}}{5} = ${fx(l.a50_0)} + (${fx(l.a50TW5)} - ${fx(l.a50_0)})\frac{${fx(-p.cw, 1)}}{5} = ${res(fx(d50), 'ft')}`);
+    const l = p.chart.lines, cw = p.chart.wind; d50 = p.chart.over50;
+    h += eq(String.raw`D_{0}\ (\text{no wind}) = ${fx(l.a50_0)}\,\text{ft}, \quad D_{\text{gr},0} = ${fx(l.gr0)}\,\text{ft}`, `Fig 5-35 (2325 lb only, no weight credit) at OAT ${fx(p.oat)}°C and PA ${fx(p.pa)} ft.`) + lim(p.chart);
+    h += cw >= 0
+      ? eq(String.raw`D_{50} = D_0 + (D_{15\text{HW}} - D_0)\frac{V_{\text{chart}}}{15} = ${fx(l.a50_0)} + (${fx(l.a50HW15)} - ${fx(l.a50_0)})\frac{${fx(cw, 1)}}{15} = ${res(fx(d50), 'ft')}`)
+      : eq(String.raw`D_{50} = D_0 + (D_{5\text{TW}} - D_0)\frac{V_{\text{chart}}}{5} = ${fx(l.a50_0)} + (${fx(l.a50TW5)} - ${fx(l.a50_0)})\frac{${fx(-cw, 1)}}{5} = ${res(fx(d50), 'ft')}`);
   }
   const fs = p.fac.used.map(u => fx(u[1], 2));
   h += eq(String.raw`F = \prod k_i = ${fs.length ? fs.join('\\times ') : '1'} = ${res(fx(p.fac.product, 3), '')}`,
     p.fac.used.length ? 'Ticked factors: ' + p.fac.used.map(u => `${u[0]} &times;${u[1]}`).join(', ') + '.' : 'No factors ticked.');
   const n = p.kind === 'to' ? 'TODR' : 'LDR';
-  h += eq(String.raw`\text{${n}} = D_{50}\times F\times 0.3048 = ${fx(d50)}\times ${fx(p.fac.product, 3)}\times 0.3048 = ${res(fx(d50 * p.fac.product * 0.3048), 'm')}`);
+  if (isFinite(d50)) h += eq(String.raw`\text{${n}} = D_{50}\times F\times 0.3048 = ${fx(d50)}\times ${fx(p.fac.product, 3)}\times 0.3048 = ${res(fx(d50 * p.fac.product * 0.3048), 'm')}`);
   return h + legend(LEG_PERF);
 }
 

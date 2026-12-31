@@ -75,7 +75,7 @@
       <label class="f">Front passenger kg <input id="p2" type="number" value="0"></label>
       <label class="f">Rear passenger(s) kg <input id="p3" type="number" value="0"></label>
       <label class="f">Baggage kg <small id="bagmax"></small><input id="bag" type="number" value="0"></label>
-      <p class="note">Fuel on board and trip fuel come from step 5.</p>
+      <p class="note">Passengers and baggage left blank count as none. Fuel on board and trip fuel come from step 5.</p>
       <div id="wbmsg"></div>
     </div>
     <div id="env"></div>
@@ -178,45 +178,51 @@ function calc(){
   const taxi=-GCEZO.taxiAllowance.weight/GCEZO.fuel.lbPerUSG, climb=num('climb'), cruise=gph*cruiseMin/60;
   const trip=climb+cruise, cont=trip*num('cont')/100, alt=gph*num('alt')/60, res=gph*num('res')/60, req=taxi+trip+cont+alt+res, fob=num('fob');
   const endur=(fob-taxi)/gph*60;
-  $('fuelout').innerHTML=`<div class="kv"><span>Distance / en-route time</span><b>${fx(nc.totD,1)} nm / ${fx(cruiseMin)} min (+ climb ${fx(num('climbt'),1)} min)</b>
+  const noFuel=emptyBoxes([['climb','Climb fuel'],['climbt','Climb time'],['cont','Contingency'],['res','Final reserve'],['alt','Alternate time'],['fob','Fuel on board']]);
+  $('fuelout').innerHTML=noFuel.length?noResultHTML(noFuel,'fuel'):`<div class="kv"><span>Distance / en-route time</span><b>${fx(nc.totD,1)} nm / ${fx(cruiseMin)} min (+ climb ${fx(num('climbt'),1)} min)</b>
    <span>Fuel flow (POH ${$('mix').selectedOptions[0].text.toLowerCase()} ${$('pwr').value}%)</span><b>${fx(gph,1)} GPH</b>
    <span>Taxi ${fx(taxi,2)} + climb ${fx(climb,1)} + cruise ${fx(cruise,1)} + contingency ${fx(cont,1)} + alternate ${fx(alt,1)} + reserve ${fx(res,1)}</span><b>${fx(req,1)} USG required</b>
    <span>On board</span><b>${fx(fob,1)} USG (${fx(fob-req,1)} extra)</b>
    <span>Endurance after taxi</span><b>${Math.floor(endur/60)} h ${fx(endur%60)} min</b></div>`;
-  add(5,fob>=req,`${fx(req,1)} USG required, ${fx(fob,1)} on board`);
-  { const nr=NCO_RESERVE[$('ftype').value]; add(5,num('res')>=nr.min,`Final reserve ${fx(num('res'))} min vs Part-NCO minimum ${nr.min} min (${nr.label.toLowerCase()})`); }
+  if(noFuel.length) add(5,false,`Fuel: no result - ${noFuel.join(' ')}`);
+  else { add(5,fob>=req,`${fx(req,1)} USG required, ${fx(fob,1)} on board`);
+    const nr=NCO_RESERVE[$('ftype').value]; add(5,num('res')>=nr.min,`Final reserve ${fx(num('res'))} min vs Part-NCO minimum ${nr.min} min (${nr.label.toLowerCase()})`); }
   if(fob>GCEZO.fuel.usableUSG) add(5,false,`Fuel on board exceeds ${GCEZO.fuel.usableUSG} USG usable`);
   // 6 W&B
   const cat=$('cat').value, k=GCEZO.conv.kgToLb, kgTot=num('p1')+num('p2')+num('p3')+num('bag');
   const wb=wbCalc({front:(num('p1')+num('p2'))*k,rear:num('p3')*k,baggage:num('bag')*k,fuelUSG:fob,tripFuelUSG:trip,category:cat});
-  const wm=wbMessages(wb,cat);
-  $('wbmsg').innerHTML=wm.map(m=>`<div class="msg bad">${m}</div>`).join('');
-  $('env').innerHTML=envelopeSVG([{label:'T/O',w:wb.takeoff.w,cg:wb.takeoff.cg,ok:wb.takeoff.chk.ok},{label:'LDG',w:wb.landing.w,cg:wb.landing.cg,ok:wb.landing.chk.ok}],cat);
-  $('wbtbl').innerHTML=wbTableHTML(wb);
-  add(6,wm.length===0,`T/O ${fx(wb.takeoff.w,1)} lb @ ${fx(wb.takeoff.cg,2)} in, LDG ${fx(wb.landing.w,1)} lb @ ${fx(wb.landing.cg,2)} in`);
+  const noWB=emptyBoxes([['p1','Pilot weight'],['fob','Fuel on board'],['climb','Climb fuel']]), wm=noWB.length?[]:wbMessages(wb,cat);
+  $('wbmsg').innerHTML=noWB.length?noResultHTML(noWB,'weight and balance'):wm.map(m=>`<div class="msg bad">${m}</div>`).join('');
+  $('env').innerHTML=noWB.length?'':envelopeSVG([{label:'T/O',w:wb.takeoff.w,cg:wb.takeoff.cg,ok:wb.takeoff.chk.ok},{label:'LDG',w:wb.landing.w,cg:wb.landing.cg,ok:wb.landing.chk.ok}],cat);
+  $('wbtbl').innerHTML=noWB.length?'':wbTableHTML(wb);
+  if(noWB.length) add(6,false,`Weight &amp; balance: no result - ${noWB.join(' ')}`);
+  else add(6,wm.length===0,`T/O ${fx(wb.takeoff.w,1)} lb @ ${fx(wb.takeoff.cg,2)} in, LDG ${fx(wb.landing.w,1)} lb @ ${fx(wb.landing.cg,2)} in`);
   wm.forEach(m=>add(6,false,m));
   // 7 performance
-  let maths=mathsNav(nc,nav)+mathsFuel({taxi,climb,gph,cruiseMin,cruise,contPct:num('cont'),cont,altMin:num('alt'),alt,resMin:num('res'),res,req,fob,endur})+mathsWB(wb,cat,kgTot);
+  let maths=mathsNav(nc,nav)+(noFuel.length?noMathsHTML('Fuel',noFuel):mathsFuel({taxi,climb,gph,cruiseMin,cruise,contPct:num('cont'),cont,altMin:num('alt'),alt,resMin:num('res'),res,req,fob,endur}))+(noWB.length?noMathsHTML('Weight &amp; balance',noWB):mathsWB(wb,cat,kgTot));
   const perf=(s,gr,d50,p,sheets)=>{
     const fd=factorDetail(s), reqM=d50*fd.product*FT_TO_M, av=num(s+'_avail'), xw=Math.abs(p.wc.cross), nm=s==='to'?'Take-off':'Landing';
     $(s+'_out').innerHTML=`<div class="kv"><span>Pressure alt</span><b>${fx(p.pa)} ft</b>
      <span>Head/tail &middot; cross</span><b>${fx(p.wc.head,1)} &middot; ${fx(xw,1)} kt</b>
      <span>Wind used in chart</span><b>${fx(p.cw,1)} kt</b>
      <span>Ground roll</span><b>${fx(gr*FT_TO_M)} m</b><span>Over 50 ft</span><b>${fx(d50*FT_TO_M)} m</b>
-     <span>${s==='to'?'TODR':'LDR'} (&times;${fx(fd.product,3)})</span><b>${fx(reqM)} m</b></div>`+
-     runwaySVG(s,gr*FT_TO_M,d50*FT_TO_M,reqM,av)+`<details class="sheetbox" open><summary>Chart worksheet (POH, this flight's path in red)</summary>${sheets}</details>`+p.warn.map(w=>`<div class="msg warn">${w}</div>`).join('');
-    if(av>0) add(7,reqM<=av,`${nm}: ${s==='to'?'TODR':'LDR'} ${fx(reqM)} m vs ${s==='to'?'TORA':'LDA'} ${fx(av)} m`);
+     <span>${s==='to'?'TODR':'LDR'} (&times;${fx(fd.product,3)})</span><b>${isFinite(reqM)?fx(reqM)+' m':(p.missing.length?'No distance &ndash; check the entries':'No distance &ndash; outside the POH chart')}</b></div>`+
+     (isFinite(reqM)&&isFinite(gr)?runwaySVG(s,gr*FT_TO_M,d50*FT_TO_M,reqM,av):'')+`<details class="sheetbox" open><summary>Chart worksheet (POH, this flight's path in red)</summary>${sheets}</details>`+p.missing.map(w=>`<div class="msg bad">${w} No distance given.</div>`).join('')+p.warn.map(w=>`<div class="msg warn">${w}</div>`).join('');
+    if(!isFinite(reqM)) add(7,false,`${nm}: no distance - ${p.missing.length?p.missing.join(' '):'conditions are outside the POH chart'}`);
+    else if(av>0) add(7,reqM<=av,`${nm}: ${s==='to'?'TODR':'LDR'} ${fx(reqM)} m vs ${s==='to'?'TORA':'LDA'} ${fx(av)} m`);
     else add(7,null,`${nm}: ${s==='to'?'TODR':'LDR'} ${fx(reqM)} m (enter ${s==='to'?'TORA':'LDA'} to check)`);
     if(xw>GCEZO.speeds.maxXwind) add(7,false,`${nm}: crosswind ${fx(xw,1)} kt exceeds ${GCEZO.speeds.maxXwind} kt demonstrated`);
     p.warn.forEach(w=>add(7,null,`${nm}: ${w}`));
     maths+=mathsPerf({...p,fac:fd});
   };
-  { const elev=num('to_elev'),qnh=num('to_qnh'),pa=pressureAlt(elev,qnh),wc=windComponents(num('to_wd'),num('to_ws'),num('to_rwy')),cw=chartWind(wc.head),fl=$('to_flap').value;
-    const g=takeoffChart(fl==='0'?'gr0':'gr25',pa,num('to_oat'),wb.takeoff.w,cw),t=takeoffChart(fl==='0'?'to0':'to25',pa,num('to_oat'),wb.takeoff.w,cw);
-    perf('to',g.dist,t.dist,{kind:'to',elev,qnh,pa,oat:num('to_oat'),weight:wb.takeoff.w,wdir:num('to_wd'),wkt:num('to_ws'),rwy:num('to_rwy'),wc,cw,chart:{gr:g,a50:t},warn:[...new Set([...g.warn,...t.warn])]},
-      takeoffSheetSVG(fl==='0'?'gr0':'gr25',pa,num('to_oat'),wb.takeoff.w,cw)+takeoffSheetSVG(fl==='0'?'to0':'to25',pa,num('to_oat'),wb.takeoff.w,cw)); }
-  { const elev=num('ld_elev'),qnh=num('ld_qnh'),pa=pressureAlt(elev,qnh),wc=windComponents(num('ld_wd'),num('ld_ws'),num('ld_rwy')),cw=chartWind(wc.head),l=landingChart(pa,num('ld_oat'),cw);
-    perf('ld',l.groundRoll,l.over50,{kind:'ld',elev,qnh,pa,oat:num('ld_oat'),weight:2325,wdir:num('ld_wd'),wkt:num('ld_ws'),rwy:num('ld_rwy'),wc,cw,chart:l,warn:l.warn},landingSheetSVG(pa,num('ld_oat'),cw)); }
+  const wtBoxes=[['p1','Pilot weight'],['fob','Fuel on board']]; // passengers and baggage: blank means none
+  const tow=wtBoxes.some(([i])=>isNaN(val(i)))?NaN:wb.takeoff.w, noAs=['as_head','as_tail','as_fph'].some(i=>isNaN(val(i)));
+  { const elev=val('to_elev'),qnh=val('to_qnh'),pa=pressureAlt(elev,qnh),wc=windComponents(val('to_wd'),val('to_ws'),val('to_rwy')),cw=noAs?NaN:chartWind(wc.head),fl=$('to_flap').value;
+    const g=takeoffChart(fl==='0'?'gr0':'gr25',pa,val('to_oat'),tow,cw),t=takeoffChart(fl==='0'?'to0':'to25',pa,val('to_oat'),tow,cw);
+    perf('to',g.dist,t.dist,{kind:'to',missing:perfMissing('to',wtBoxes),elev,qnh,pa,oat:val('to_oat'),weight:tow,wdir:val('to_wd'),wkt:val('to_ws'),rwy:val('to_rwy'),wc,cw,chart:{gr:g,a50:t},warn:[...new Set([...g.warn,...t.warn])]},
+      takeoffSheetSVG(fl==='0'?'gr0':'gr25',pa,val('to_oat'),tow,cw)+takeoffSheetSVG(fl==='0'?'to0':'to25',pa,val('to_oat'),tow,cw)); }
+  { const elev=val('ld_elev'),qnh=val('ld_qnh'),pa=pressureAlt(elev,qnh),wc=windComponents(val('ld_wd'),val('ld_ws'),val('ld_rwy')),cw=noAs?NaN:chartWind(wc.head),l=landingChart(pa,val('ld_oat'),cw);
+    perf('ld',l.groundRoll,l.over50,{kind:'ld',missing:perfMissing('ld'),elev,qnh,pa,oat:val('ld_oat'),weight:2325,wdir:val('ld_wd'),wkt:val('ld_ws'),rwy:val('ld_rwy'),wc,cw,chart:l,warn:l.warn},landingSheetSVG(pa,val('ld_oat'),cw)); }
   // 8 before you go
   { const [d,n]=ticked(8); add(8,d===n?true:null,`${d}/${n} items ticked`);
     const pp=[...document.querySelectorAll('.prepchk')]; const pd=pp.filter(e=>e.checked).length; add(8,pd===pp.length?true:null,`POH 4.5a Preparation: ${pd}/${pp.length}`); }

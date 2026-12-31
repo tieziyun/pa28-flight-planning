@@ -1,0 +1,258 @@
+[
+ [
+  "01",
+  "POH example, flaps 0, 1500 ft 27 C 15 kt headwind (printed: Fig 5-7 1150 ft)",
+  [
+   [
+    "Fig 5-7 ground roll",
+    1137.8572702834801,
+    1138.1150878149374
+   ],
+   [
+    "Fig 5-9 over 50 ft",
+    2101.618702518993,
+    2100.3365607067367
+   ]
+  ]
+ ],
+ [
+  "02",
+  "POH example, flaps 0, 500 ft 38 C 15 kt headwind (printed: Fig 5-9 2100 ft)",
+  [
+   [
+    "Fig 5-7 ground roll",
+    1156.1256109481917,
+    1156.6716100598455
+   ],
+   [
+    "Fig 5-9 over 50 ft",
+    2101.2348260695726,
+    2100.546567608167
+   ]
+  ]
+ ],
+ [
+  "03",
+  "POH example, flaps 25, 1500 ft 27 C 2175 lb 15 kt headwind (printed: 975 / 1600 ft)",
+  [
+   [
+    "Fig 5-11 ground roll",
+    945.2459387720844,
+    947.1788703981993
+   ],
+   [
+    "Fig 5-13 over 50 ft",
+    1573.0549036243306,
+    1575.688892142545
+   ]
+  ]
+ ],
+ [
+  "04",
+  "Cold, flaps 0, sea level -10 C: line start held",
+  [
+   [
+    "Fig 5-7 ground roll",
+    601.7,
+    602.07
+   ],
+   [
+    "Fig 5-9 over 50 ft",
+    1515.9,
+    1514.96
+   ]
+  ]
+ ],
+ [
+  "05",
+  "Cold, flaps 25, sea level -20 C: line start held",
+  [
+   [
+    "Fig 5-11 ground roll",
+    907.95,
+    908.28
+   ],
+   [
+    "Fig 5-13 over 50 ft",
+    1261.6,
+    1261.65
+   ]
+  ]
+ ],
+ [
+  "06",
+  "Light and cold, flaps 25, 1700 lb 0 C 16 kt headwind",
+  [
+   [
+    "Fig 5-11 ground roll",
+    450.31257434154634,
+    450.56229096557075
+   ],
+   [
+    "Fig 5-13 over 50 ft",
+    670.0075177304965,
+    670.4771011769711
+   ]
+  ]
+ ],
+ [
+  "07",
+  "Tailwind, flaps 0, 2000 ft 15 C 3 kt tailwind (4.5 kt used)",
+  [
+   [
+    "Fig 5-7 ground roll",
+    1656.98105574741,
+    1657.1763204760887
+   ],
+   [
+    "Fig 5-9 over 50 ft",
+    2744.0708082026536,
+    2744.2543562237183
+   ]
+  ]
+ ],
+ [
+  "08",
+  "Tailwind, flaps 25, 2000 ft 15 C 3 kt tailwind (4.5 kt used)",
+  [
+   [
+    "Fig 5-11 ground roll",
+    1619.5366863905326,
+    1625.8494283155683
+   ],
+   [
+    "Fig 5-13 over 50 ft",
+    2399.2616302186875,
+    2404.9212240726806
+   ]
+  ]
+ ],
+ [
+  "09",
+  "High, light, flaps 0, 5500 ft 5 C 1900 lb 10 kt headwind",
+  [
+   [
+    "Fig 5-7 ground roll",
+    1042.3271255582276,
+    1042.7420098989544
+   ],
+   [
+    "Fig 5-9 over 50 ft",
+    1867.2331668530576,
+    1865.4940413914646
+   ]
+  ]
+ ],
+ [
+  "10",
+  "Too hot and high, flaps 0, 6000 ft 30 C: refused",
+  [
+   [
+    "Fig 5-7 ground roll",
+    NaN,
+    null
+   ],
+   [
+    "Fig 5-9 over 50 ft",
+    NaN,
+    null
+   ]
+  ]
+ ],
+ [
+  "11",
+  "Too much tailwind, flaps 25, 6 kt: refused",
+  [
+   [
+    "Fig 5-11 ground roll",
+    NaN,
+    null
+   ],
+   [
+    "Fig 5-13 over 50 ft",
+    NaN,
+    null
+   ]
+  ]
+ ],
+ [
+  "12",
+  "POH example, 2500 ft 24 C no wind (printed: 660 / 1190 ft)",
+  [
+   [
+    "Fig 5-35 ground roll",
+    657.1020319676644,
+    657.1194052631579
+   ],
+   [
+    "Fig 5-35 over 50 ft",
+    1187.6241643949957,
+    1187.6012315789474
+   ]
+  ]
+ ],
+ [
+  "13",
+  "Landing, 1000 ft 20 C 20 kt headwind (10 kt used)",
+  [
+   [
+    "Fig 5-35 ground roll",
+    516.3092956178293,
+    516.3283263157895
+   ],
+   [
+    "Fig 5-35 over 50 ft",
+    995.3130826694788,
+    995.3495684210526
+   ]
+  ]
+ ],
+ [
+  "14",
+  "Landing, 3000 ft 10 C 3 kt tailwind (4.5 kt used)",
+  [
+   [
+    "Fig 5-35 ground roll",
+    803.0198741180669,
+    803.0208936842105
+   ],
+   [
+    "Fig 5-35 over 50 ft",
+    1388.6580753570252,
+    1388.6167963157895
+   ]
+  ]
+ ],
+ [
+  "15",
+  "Landing, sea level -20 C: bottom axis held",
+  [
+   [
+    "Fig 5-35 ground roll",
+    587.910389033933,
+    587.96
+   ],
+   [
+    "Fig 5-35 over 50 ft",
+    1109.2806141144697,
+    1109.36
+   ]
+  ]
+ ],
+ [
+  "16",
+  "Landing, 7000 ft 30 C: refused",
+  [
+   [
+    "Fig 5-35 ground roll",
+    NaN,
+    null
+   ],
+   [
+    "Fig 5-35 over 50 ft",
+    NaN,
+    null
+   ]
+  ]
+ ]
+]

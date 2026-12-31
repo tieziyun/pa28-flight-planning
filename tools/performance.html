@@ -44,25 +44,26 @@ function out(s,gr,d50,p,sheets){
    <span>Ground roll</span><b>${fx(gr)} ft / ${fx(gr*FT_TO_M)} m</b>
    <span>Over 50 ft</span><b>${fx(d50)} ft / ${fx(d50*FT_TO_M)} m</b>
    <span>Factor applied</span><b>&times;${fx(fd.product,3)}</b></div>
-   <div style="margin-top:8px">${s==='to'?'TODR':'LDR'} (factored, to/from 50 ft)</div><div class="big">${fx(req)} m</div>`;
-  if(avail>0) h+=`<div>${s==='to'?'TORA':'LDA'} ${fx(avail)} m ${pill(req<=avail,'Sufficient','Insufficient')}</div>`;
-  h+=runwaySVG(s,gr*FT_TO_M,d50*FT_TO_M,req,avail);
+   <div style="margin-top:8px">${s==='to'?'TODR':'LDR'} (factored, to/from 50 ft)</div><div class="big">${isFinite(req)?fx(req)+' m':(p.missing.length?'No distance &ndash; check the entries':'No distance &ndash; outside the POH chart')}</div>`;
+  if(avail>0&&isFinite(req)) h+=`<div>${s==='to'?'TORA':'LDA'} ${fx(avail)} m ${pill(req<=avail,'Sufficient','Insufficient')}</div>`;
+  if(isFinite(req)&&isFinite(gr)) h+=runwaySVG(s,gr*FT_TO_M,d50*FT_TO_M,req,avail);
   h+=`<details class="sheetbox" open><summary>Chart worksheet (POH, this flight's path in red)</summary>${sheets}</details>`;
-  h+=p.warn.map(w=>`<div class="msg warn">${w}</div>`).join('');
+  h+=p.missing.map(w=>`<div class="msg bad">${w} No distance given.</div>`).join('')+p.warn.map(w=>`<div class="msg warn">${w}</div>`).join('');
   $(s+'_out').innerHTML=h;
   return mathsPerf({...p,fac:fd});
 }
 function calc(){
   let m='';
   for(const s of ['to','ld']){
-    const elev=num(s+'_elev'), qnh=num(s+'_qnh'), pa=pressureAlt(elev,qnh), wc=windComponents(num(s+'_wd'),num(s+'_ws'),num(s+'_rwy')), cw=chartWind(wc.head);
-    const base={kind:s,elev,qnh,pa,oat:num(s+'_oat'),wdir:num(s+'_wd'),wkt:num(s+'_ws'),rwy:num(s+'_rwy'),wc,cw};
+    const missing=perfMissing(s,s==='to'?[['to_w','Take-off weight']]:[]);
+    const elev=val(s+'_elev'), qnh=val(s+'_qnh'), pa=pressureAlt(elev,qnh), wc=windComponents(val(s+'_wd'),val(s+'_ws'),val(s+'_rwy')), cw=isNaN(val('as_head'))||isNaN(val('as_tail'))||isNaN(val('as_fph'))?NaN:chartWind(wc.head);
+    const base={kind:s,missing,elev,qnh,pa,oat:val(s+'_oat'),wdir:val(s+'_wd'),wkt:val(s+'_ws'),rwy:val(s+'_rwy'),wc,cw};
     if(s==='to'){
-      const fl=$('to_flap').value, g=takeoffChart(fl==='0'?'gr0':'gr25',pa,num('to_oat'),num('to_w'),cw), t=takeoffChart(fl==='0'?'to0':'to25',pa,num('to_oat'),num('to_w'),cw);
-      m+=out('to',g.dist,t.dist,{...base,weight:num('to_w'),chart:{gr:g,a50:t},warn:[...new Set([...g.warn,...t.warn])]},
-        takeoffSheetSVG(fl==='0'?'gr0':'gr25',pa,num('to_oat'),num('to_w'),cw)+takeoffSheetSVG(fl==='0'?'to0':'to25',pa,num('to_oat'),num('to_w'),cw));
+      const fl=$('to_flap').value, g=takeoffChart(fl==='0'?'gr0':'gr25',pa,val('to_oat'),val('to_w'),cw), t=takeoffChart(fl==='0'?'to0':'to25',pa,val('to_oat'),val('to_w'),cw);
+      m+=out('to',g.dist,t.dist,{...base,weight:val('to_w'),chart:{gr:g,a50:t},warn:[...new Set([...g.warn,...t.warn])]},
+        takeoffSheetSVG(fl==='0'?'gr0':'gr25',pa,val('to_oat'),val('to_w'),cw)+takeoffSheetSVG(fl==='0'?'to0':'to25',pa,val('to_oat'),val('to_w'),cw));
     } else {
-      const l=landingChart(pa,num('ld_oat'),cw); m+=out('ld',l.groundRoll,l.over50,{...base,weight:2325,chart:l,warn:l.warn},landingSheetSVG(pa,num('ld_oat'),cw));
+      const l=landingChart(pa,val('ld_oat'),cw); m+=out('ld',l.groundRoll,l.over50,{...base,weight:2325,chart:l,warn:l.warn},landingSheetSVG(pa,val('ld_oat'),cw));
     }
   }
   $('maths').innerHTML=m; $('wn').textContent=windNote();

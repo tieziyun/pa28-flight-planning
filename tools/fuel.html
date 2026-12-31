@@ -44,7 +44,10 @@ const ids=['mix','pwr','gph','cruise','climb','climbt','cont','ftype','res','alt
 setDefault('mix',GCEZO.plan.mixture); setDefault('pwr',String(GCEZO.plan.power));
 setDefault('cont',GCEZO.plan.contingencyPct); setDefault('ftype',GCEZO.plan.flightType); setDefault('res',GCEZO.plan.reserveMin); setDefault('fob',GCEZO.fuel.usableUSG);
 const save=persist('gcezo-fuel-v2',ids);
+const needed=[['cruise','Cruise time'],['climb','Fuel to climb'],['climbt','Time to climb'],['cont','Contingency'],['res','Final reserve'],['alt','Alternate / diversion time'],['fob','Fuel on board']];
 function calc(){
+  const missing=emptyBoxes(needed);
+  if(missing.length){ $('out').innerHTML=noResultHTML(missing,'fuel'); $('maths').innerHTML=noMathsHTML('Fuel',missing); save(); return; }
   const poh=GCEZO.fuelFlowGPH[$('mix').value][$('pwr').value];
   const gph=$('gph').value!==''?num('gph'):poh;
   const taxi=-GCEZO.taxiAllowance.weight/GCEZO.fuel.lbPerUSG;

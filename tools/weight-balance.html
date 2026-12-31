@@ -16,6 +16,7 @@
     <label class="f">Front passenger <input id="p2" type="number" value="0"></label>
     <label class="f">Rear passenger(s) <input id="p3" type="number" value="0"></label>
     <label class="f">Baggage <small id="bagmax"></small><input id="bag" type="number" value="0"></label>
+    <p class="note">Passengers and baggage left blank count as none.</p>
     <label class="f">Fuel units <select id="fu"><option value="usg">US gal</option><option value="l">litres</option></select></label>
     <label class="f">Fuel on board <small id="fobmax"></small><input id="fuel" type="number" value="48"></label>
     <label class="f">Trip fuel <input id="trip" type="number" value="8"></label>
@@ -47,7 +48,10 @@ $('fobmax').textContent=`${GCEZO.fuel.usableUSG} USG usable`;
 const ids=['cat','mu','p1','p2','p3','bag','fu','fuel','trip'];
 setDefault('fuel',GCEZO.fuel.usableUSG);
 const save=persist('gcezo-wb-v2',ids);
+const needed=[['p1','Pilot weight'],['fuel','Fuel on board'],['trip','Trip fuel']];
 function calc(){
+  const missing=emptyBoxes(needed);
+  if(missing.length){ $('status').innerHTML=noResultHTML(missing,'weight and balance'); for(const i of ['sum','env','tbl']) $(i).innerHTML=''; $('maths').innerHTML=noMathsHTML('Weight &amp; balance',missing); save(); return; }
   const k=$('mu').value==='kg'?GCEZO.conv.kgToLb:1, f=$('fu').value==='l'?GCEZO.conv.lToUSG:1, cat=$('cat').value;
   const r=wbCalc({front:(num('p1')+num('p2'))*k, rear:num('p3')*k, baggage:num('bag')*k, fuelUSG:num('fuel')*f, tripFuelUSG:num('trip')*f, category:cat});
   const msgs=wbMessages(r,cat);

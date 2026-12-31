@@ -182,17 +182,12 @@ function _interp(x, xs, ys) {
   return ys[i] + (ys[i + 1] - ys[i]) * (x - xs[i]) / (xs[i + 1] - xs[i]);
 }
 function _family(fam, x, ref) {
-  const c = fam.c; let i;
+  const c = [...fam.c].sort((p, q) => p[0] - q[0]); let i; // Fig 5-11 tailwind lines are stored highest first
   if (ref <= c[0][0]) i = 0;
   else if (ref >= c[c.length - 1][0]) i = c.length - 2;
   else { i = 0; while (c[i + 1][0] < ref) i++; }
   const a = c[i], b = c[i + 1], f = (ref - a[0]) / (b[0] - a[0]);
   return (1 - f) * _interp(x, fam.x, a[1]) + f * _interp(x, fam.x, b[1]);
-}
-function _paLine(ch, pa, T) {
-  const p = ch.pa; let i = Math.min(Math.max(Math.floor(pa / 1000), 0), p.length - 2);
-  const a = p[i], b = p[i + 1], f = (pa - a[0]) / (b[0] - a[0]);
-  return (1 - f) * _interp(T, ch.T, a[1]) + f * _interp(T, ch.T, b[1]);
 }
 
 // Wind actually entered into the charts after applying the wind credit settings.
@@ -201,37 +196,105 @@ function chartWind(component) {
   return component >= 0 ? component * GCEZO.wind.headPct / 100 : component * GCEZO.wind.tailPct / 100;
 }
 
+// Limits of the printed charts, read from the scanned POH. POH 5.3 (page 5-2) warns against extrapolating beyond them, so:
+//   - where the real distance can only be shorter (colder, lower, lighter, more headwind) the chart's limit is held;
+//   - where it could be longer (hotter, higher, heavier, more tailwind) no distance is given (NaN).
+// cold / hot: OAT (C) at which each pressure-altitude line (0, 1000 ... ft) starts and stops, rounded to the safe side.
+// tailMax: distance (ft) at which the printed tailwind lines stop.
+const TO_LIMITS = {
+  gr0:  { fig: 'Fig 5-7',  cold: [-6, -19, -31, -40, -40, -40, -40, -40], hot: [40, 40, 40, 40, 37, 31, 21, 9],  tailMax: 2600 },
+  to0:  { fig: 'Fig 5-9',  cold: [6, -4, -12, -27, -40, -40, -40, -40],   hot: [40, 40, 40, 40, 40, 30, 17, 4],  tailMax: 4000 },
+  gr25: { fig: 'Fig 5-11', cold: [11, 0, -12, -26, -40, -40, -40, -40],   hot: [38, 38, 38, 38, 38, 38, 32, 22], tailMax: 2400 },
+  to25: { fig: 'Fig 5-13', cold: [7, -4, -14, -24, -35, -40, -40, -40],   hot: [38, 38, 37, 37, 37, 29, 18, 6],  tailMax: 4000 },
+};
+const LAND_LIMITS = { fig: 'Fig 5-35', hot: [40, 40, 40, 40, 40, 40, 40, 37, 34] };
+const LAND_Y_BOTTOM = 1362; // Fig 5-35 bottom axis, where the lines start (heights in full-size scan pixels, y increases downwards)
+const LAND_Y_TOP = 830;     // Fig 5-35 top end of the printed wind lines
+
+const POH_EXTRAP = 'POH 5.3 (page 5-2) WARNING: "Performance information derived by extrapolation beyond the limits shown on the charts should not be used for flight planning purposes."';
+const HOLD_NOTE = 'Using the limit of the chart when conditions are outside it is a workaround in this tool, not a POH procedure.';
+// held / off: reasons. Returns the messages to show.
+function _limitWarnings(held, off) {
+  const w = off.map(t => t + ' No distance given.').concat(held);
+  if (w.length) w.push(POH_EXTRAP);
+  if (held.length) w.push(HOLD_NOTE);
+  return w;
+}
+// An entry is missing: no distance at all (an empty box must never count as zero)
+const NO_ENTRY = 'An entry is missing.';
+const _given = (...v) => v.every(x => Number.isFinite(x));
+// The one or two pressure-altitude lines used at pa (already within the chart): [[line index, share], ...]
+function _paShares(pa, n) {
+  const i = Math.min(Math.floor(pa / 1000), n - 2), f = pa / 1000 - i;
+  return [[i, 1 - f], [i + 1, f]].filter(x => x[1] > 0);
+}
+// Guide lines; below the lowest printed line nothing is extrapolated:
+//   weight, headwind: no longer than the lowest line, and never longer than the starting distance
+//   tailwind: the lowest line's increase is added
+function _guide(fam, x, ref, tail) {
+  const lo = fam.c.find(c => c[0] === _famLow(fam));
+  if (ref >= lo[0]) return _family(fam, x, ref);
+  const at = _interp(x, fam.x, lo[1]);
+  return tail ? ref + at - lo[0] : Math.min(ref, at);
+}
+function _famLow(fam) { return Math.min(...fam.c.map(c => c[0])); }
+function _famTop(fam) { return Math.max(...fam.c.map(c => c[0])); }
+
 // wind: +ve = headwind kt, -ve = tailwind kt (already factored by chartWind)
+// Returns dist NaN when the chart gives no safe answer; held / off say why. low: guide steps below the lowest printed line.
 function takeoffChart(key, pa, oat, weight, wind) {
-  const ch = GCEZO_CHARTS[key];
-  const d1 = _paLine(ch, pa, oat);
-  const d2 = _family(ch.weight, weight, d1);
-  const d3 = wind >= 0 ? _family(ch.headwind, wind, d2) : _family(ch.tailwind, -wind, d2);
-  const warn = [];
-  if (pa < 0 || pa > 7000) warn.push('Pressure altitude outside chart (0-7000 ft)');
-  if (oat < -40 || oat > 40) warn.push('OAT outside chart (-40 to 40 C)');
-  if (weight < 1600 || weight > 2325) warn.push('Weight outside chart (1600-2325 lb)');
-  if (wind > 15) warn.push('Headwind beyond chart (15 kt)');
-  if (wind < -5) warn.push('Tailwind beyond chart (5 kt)');
-  return { ref: d1, afterWeight: d2, dist: d3, warn };
+  const ch = GCEZO_CHARTS[key], lim = TO_LIMITS[key], fig = lim.fig, held = [], off = [], low = [];
+  if (!_given(pa, oat, weight, wind)) return { ref: NaN, afterWeight: NaN, dist: NaN, warn: [], held, off: [NO_ENTRY], low, weight, wind };
+  if (pa > 7000) off.push(`${fig}: pressure altitude above the chart (7000 ft).`);
+  if (pa < 0) held.push(`${fig}: pressure altitude below the chart. Sea level used.`);
+  if (weight > 2325) off.push(`${fig}: weight above the chart (2325 lb).`);
+  if (weight < 1600) held.push(`${fig}: weight below the chart. 1600 lb used.`);
+  if (wind < -5) off.push(`${fig}: tailwind above the chart (5 kt).`);
+  if (wind > 15) held.push(`${fig}: headwind above the chart. 15 kt used.`);
+  const p = Math.min(Math.max(pa, 0), 7000), w = Math.min(Math.max(weight, 1600), 2325), k = Math.min(wind, 15);
+  const use = _paShares(p, ch.pa.length);
+  if (use.some(([i]) => oat > lim.hot[i])) off.push(`${fig}: OAT hotter than the printed line for this pressure altitude.`);
+  if (use.some(([i]) => oat < lim.cold[i])) held.push(`${fig}: OAT colder than the printed line for this pressure altitude. The distance where the line starts is used (no credit for the cold).`);
+  let d1 = NaN, d2 = NaN, d3 = NaN;
+  if (!off.length) {
+    d1 = use.reduce((a, [i, share]) => a + share * _interp(Math.max(oat, lim.cold[i]), ch.T, ch.pa[i][1]), 0);
+    const step = (name, fam, x, ref, tail) => {
+      const lo = _famLow(fam);
+      if (ref > _famTop(fam) * 1.02) off.push(`${fig}: distance above the highest ${name} guide line.`); // 2%: digitisation tolerance
+      const out = _guide(fam, x, ref, tail);
+      if (ref < lo) {
+        held.push(`${fig}: distance below the lowest ${name} guide line. That line is used.`);
+        low.push({ tail, ref, lo, at: _interp(x, fam.x, fam.c.find(c => c[0] === lo)[1]), out });
+      }
+      return out;
+    };
+    d2 = w < 2325 ? step('weight', ch.weight, w, d1, false) : d1;
+    d3 = k > 0 ? step('headwind', ch.headwind, k, d2, false) : k < 0 ? step('tailwind', ch.tailwind, -k, d2, true) : d2;
+    if (k < 0 && d3 > lim.tailMax) off.push(`${fig}: distance beyond the end of the tailwind lines (${lim.tailMax} ft).`);
+    if (off.length) d3 = NaN;
+  }
+  return { ref: d1, afterWeight: d2, dist: d3, warn: _limitWarnings(held, off), held, off, low, weight: w, wind: k };
 }
 
 // Fig 5-35 landing: gross weight 2325 lb only (no weight correction on chart).
 // Wind lines given for 15 kt headwind, no wind, 5 kt tailwind; linear interpolation between them.
 function landingChart(pa, oat, wind) {
-  const L = GCEZO_CHARTS.land;
-  const xT = _interp(oat, L.xT.T, L.xT.x);
-  const i = Math.min(Math.max(Math.floor(pa / 1000), 0), L.b.length - 2), f = pa / 1000 - i;
-  const y = L.slope * xT + (L.b[i] * (1 - f) + L.b[i + 1] * f);
-  const ft = x => L.ft.ft0 + (x - L.ft.x0) / L.ft.pxft;
-  const d = L.lines.map(l => ft(l.p[0] * y + l.p[1]));
-  const w = (h, z, t) => wind >= 0 ? z + (h - z) * wind / 15 : z + (t - z) * (-wind) / 5;
-  const warn = [];
-  if (pa < 0 || pa > 8000) warn.push('Pressure altitude outside chart (0-8000 ft)');
-  if (oat < -40 || oat > 40) warn.push('OAT outside chart (-40 to 40 C)');
-  if (wind > 15) warn.push('Headwind beyond chart (15 kt)');
-  if (wind < -5) warn.push('Tailwind beyond chart (5 kt)');
-  return { groundRoll: w(d[0], d[1], d[2]), over50: w(d[3], d[4], d[5]), warn,
+  const L = GCEZO_CHARTS.land, fig = LAND_LIMITS.fig, held = [], off = [];
+  if (!_given(pa, oat, wind)) return { groundRoll: NaN, over50: NaN, warn: [], held, off: [NO_ENTRY], y: NaN, belowChart: false, wind, lines: {} };
+  if (pa > 8000) off.push(`${fig}: pressure altitude above the chart (8000 ft).`);
+  if (pa < 0) held.push(`${fig}: pressure altitude below the chart. Sea level used.`);
+  if (wind < -5) off.push(`${fig}: tailwind above the chart (5 kt).`);
+  if (wind > 15) held.push(`${fig}: headwind above the chart. 15 kt used.`);
+  const p = Math.min(Math.max(pa, 0), 8000), k = Math.min(wind, 15), use = _paShares(p, L.pa.length);
+  if (use.some(([i]) => oat > LAND_LIMITS.hot[i])) off.push(`${fig}: OAT hotter than the printed line for this pressure altitude.`);
+  const yLine = use.reduce((a, [i, share]) => a + share * _interp(Math.max(oat, -40), L.T, L.pa[i][1]), 0);
+  const belowChart = yLine > LAND_Y_BOTTOM, y = belowChart ? LAND_Y_BOTTOM : yLine;
+  if (belowChart || oat < -40) held.push(`${fig}: OAT colder than the printed line for this pressure altitude. The distance where the line starts is used (no credit for the cold).`);
+  if (!off.length && y < LAND_Y_TOP) off.push(`${fig}: this OAT and pressure altitude are above the top of the printed wind lines.`);
+  const Y = y / 1000, ft = x => L.ft.ft0 + (x - L.ft.x0) / L.ft.pxft;
+  const d = L.lines.map(l => off.length ? NaN : ft(l.p[0] + l.p[1] * Y + l.p[2] * Y * Y));
+  const w = (h, z, t) => k >= 0 ? z + (h - z) * k / 15 : z + (t - z) * (-k) / 5;
+  return { groundRoll: w(d[0], d[1], d[2]), over50: w(d[3], d[4], d[5]), warn: _limitWarnings(held, off), held, off, y, belowChart, wind: k,
     lines: { grHW15: d[0], gr0: d[1], grTW5: d[2], a50HW15: d[3], a50_0: d[4], a50TW5: d[5] } };
 }
 

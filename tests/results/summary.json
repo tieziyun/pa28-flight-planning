@@ -1,0 +1,703 @@
+{
+ "scan": [
+  {
+   "chart": "gr0",
+   "wind": "tailwind",
+   "n": 3064,
+   "mean": -0.01,
+   "short": -0.3,
+   "short_ft": -3,
+   "short_at": "gr0 PA2500 40C 1500lb wind-5",
+   "long": 0.3,
+   "long_ft": 4,
+   "long_at": "gr0 PA1700 -3C 2325lb wind-5",
+   "over3": 0,
+   "short3": 0
+  },
+  {
+   "chart": "gr0",
+   "wind": "no tailwind",
+   "n": 5110,
+   "mean": -0.0,
+   "short": -0.5,
+   "short_ft": -3,
+   "short_at": "gr0 PA2500 40C 1500lb wind15",
+   "long": 0.4,
+   "long_ft": 3,
+   "long_at": "gr0 PA5500 15C 1730lb wind20",
+   "over3": 0,
+   "short3": 0
+  },
+  {
+   "chart": "to0",
+   "wind": "tailwind",
+   "n": 3079,
+   "mean": 0.01,
+   "short": -0.3,
+   "short_ft": -2,
+   "short_at": "to0 PA4900 -40C 1500lb wind-1",
+   "long": 0.3,
+   "long_ft": 5,
+   "long_at": "to0 PA4900 15C 1600lb wind-5",
+   "over3": 0,
+   "short3": 0
+  },
+  {
+   "chart": "to0",
+   "wind": "no tailwind",
+   "n": 5176,
+   "mean": 0.02,
+   "short": -0.3,
+   "short_ft": -2,
+   "short_at": "to0 PA4900 -40C 1500lb wind4",
+   "long": 0.5,
+   "long_ft": 6,
+   "long_at": "to0 PA4900 15C 1600lb wind20",
+   "over3": 0,
+   "short3": 0
+  },
+  {
+   "chart": "gr25",
+   "wind": "tailwind",
+   "n": 3146,
+   "mean": -0.05,
+   "short": -0.7,
+   "short_ft": -13,
+   "short_at": "gr25 PA7000 22C 1730lb wind-5",
+   "long": 0.1,
+   "long_ft": 1,
+   "long_at": "gr25 PA4000 -45C 1600lb wind-5",
+   "over3": 0,
+   "short3": 0
+  },
+  {
+   "chart": "gr25",
+   "wind": "no tailwind",
+   "n": 5285,
+   "mean": -0.09,
+   "short": -1.1,
+   "short_ft": -11,
+   "short_at": "gr25 PA3300 30C 2050lb wind15",
+   "long": 0.4,
+   "long_ft": 1,
+   "long_at": "gr25 PA4000 -45C 1600lb wind20",
+   "over3": 0,
+   "short3": 0
+  },
+  {
+   "chart": "to25",
+   "wind": "tailwind",
+   "n": 2876,
+   "mean": -0.06,
+   "short": -0.3,
+   "short_ft": -8,
+   "short_at": "to25 PA5500 -3C 2050lb wind-5",
+   "long": 0.3,
+   "long_ft": 9,
+   "long_at": "to25 PA5500 15C 2050lb wind-5",
+   "over3": 0,
+   "short3": 0
+  },
+  {
+   "chart": "to25",
+   "wind": "no tailwind",
+   "n": 4795,
+   "mean": -0.07,
+   "short": -0.4,
+   "short_ft": -4,
+   "short_at": "to25 PA3300 -40C 2200lb wind15",
+   "long": 0.4,
+   "long_ft": 8,
+   "long_at": "to25 PA7000 0C 2050lb wind20",
+   "over3": 0,
+   "short3": 0
+  },
+  {
+   "chart": "landing 50 ft",
+   "wind": "all",
+   "n": 1256,
+   "mean": -0.01,
+   "short": -0.1,
+   "short_ft": -1,
+   "short_at": "landing PA4900 -30C wind15",
+   "long": 0.0,
+   "long_ft": 0,
+   "long_at": "landing PA4900 -3C wind-5",
+   "over3": 0,
+   "short3": 0
+  },
+  {
+   "chart": "landing ground roll",
+   "wind": "all",
+   "n": 1256,
+   "mean": -0.01,
+   "short": -0.1,
+   "short_ft": 0,
+   "short_at": "landing PA4900 -30C wind15",
+   "long": 0.0,
+   "long_ft": 0,
+   "long_at": "landing PA4900 -3C wind20",
+   "over3": 0,
+   "short3": 0
+  }
+ ],
+ "combos": 66825,
+ "counts": {
+  "perf": 445,
+  "wb": 100,
+  "fuel": 92,
+  "nav": 370,
+  "pre": 60,
+  "settings": 38
+ },
+ "checks": [
+  [
+   "A Every combination",
+   "Take-off function = formula",
+   64800,
+   0,
+   []
+  ],
+  [
+   "A Every combination",
+   "Landing function = formula",
+   2025,
+   0,
+   []
+  ],
+  [
+   "D Against the POH scan",
+   "gr0, tailwind: within 3%",
+   3064,
+   0,
+   []
+  ],
+  [
+   "D Against the POH scan",
+   "gr0, no tailwind: within 3%",
+   5110,
+   0,
+   []
+  ],
+  [
+   "D Against the POH scan",
+   "to0, tailwind: within 3%",
+   3079,
+   0,
+   []
+  ],
+  [
+   "D Against the POH scan",
+   "to0, no tailwind: within 3%",
+   5176,
+   0,
+   []
+  ],
+  [
+   "D Against the POH scan",
+   "gr25, tailwind: within 3%",
+   3146,
+   0,
+   []
+  ],
+  [
+   "D Against the POH scan",
+   "gr25, no tailwind: within 3%",
+   5285,
+   0,
+   []
+  ],
+  [
+   "D Against the POH scan",
+   "to25, tailwind: within 3%",
+   2876,
+   0,
+   []
+  ],
+  [
+   "D Against the POH scan",
+   "to25, no tailwind: within 3%",
+   4795,
+   0,
+   []
+  ],
+  [
+   "D Against the POH scan",
+   "landing 50 ft, all: within 3%",
+   1256,
+   0,
+   []
+  ],
+  [
+   "D Against the POH scan",
+   "landing ground roll, all: within 3%",
+   1256,
+   0,
+   []
+  ],
+  [
+   "B Take-off / landing page",
+   "Take-off: pressure altitude and wind",
+   445,
+   0,
+   []
+  ],
+  [
+   "B Take-off / landing page",
+   "Take-off: ground roll and 50 ft distance",
+   445,
+   0,
+   []
+  ],
+  [
+   "B Take-off / landing page",
+   "Take-off: factor and required distance",
+   445,
+   0,
+   []
+  ],
+  [
+   "B Take-off / landing page",
+   "Take-off: crosswind limit flag",
+   445,
+   0,
+   []
+  ],
+  [
+   "B Take-off / landing page",
+   "Take-off: warnings shown only when outside the chart",
+   445,
+   0,
+   []
+  ],
+  [
+   "C Worksheets",
+   "Take-off worksheet: starts at the OAT",
+   689,
+   0,
+   []
+  ],
+  [
+   "C Worksheets",
+   "Take-off worksheet: meets reference line at the right distance",
+   689,
+   0,
+   []
+  ],
+  [
+   "C Worksheets",
+   "Take-off worksheet: weight step",
+   689,
+   0,
+   []
+  ],
+  [
+   "C Worksheets",
+   "Take-off worksheet: wind step and result",
+   689,
+   0,
+   []
+  ],
+  [
+   "C Worksheets",
+   "Take-off worksheet: printed label",
+   689,
+   0,
+   []
+  ],
+  [
+   "B Take-off / landing page",
+   "Landing: pressure altitude and wind",
+   445,
+   0,
+   []
+  ],
+  [
+   "B Take-off / landing page",
+   "Landing: ground roll and 50 ft distance",
+   445,
+   0,
+   []
+  ],
+  [
+   "B Take-off / landing page",
+   "Landing: factor and required distance",
+   445,
+   0,
+   []
+  ],
+  [
+   "B Take-off / landing page",
+   "Landing: crosswind limit flag",
+   445,
+   0,
+   []
+  ],
+  [
+   "B Take-off / landing page",
+   "Landing: warnings shown only when outside the chart",
+   445,
+   0,
+   []
+  ],
+  [
+   "C Worksheets",
+   "Landing worksheet: starts at the OAT",
+   362,
+   0,
+   []
+  ],
+  [
+   "C Worksheets",
+   "Landing worksheet: height on the chart",
+   362,
+   0,
+   []
+  ],
+  [
+   "C Worksheets",
+   "Landing worksheet: 50 ft and ground roll read off the bottom axis",
+   362,
+   0,
+   []
+  ],
+  [
+   "C Worksheets",
+   "Landing worksheet: printed labels",
+   362,
+   0,
+   []
+  ],
+  [
+   "C Worksheets",
+   "Take-off worksheet: no path when outside the chart",
+   321,
+   0,
+   []
+  ],
+  [
+   "C Worksheets",
+   "Landing worksheet: no path when outside the chart",
+   143,
+   0,
+   []
+  ],
+  [
+   "B Take-off / landing page",
+   "Take-off: sufficient / insufficient",
+   168,
+   0,
+   []
+  ],
+  [
+   "B Take-off / landing page",
+   "Landing: sufficient / insufficient",
+   183,
+   0,
+   []
+  ],
+  [
+   "D Against the POH scan",
+   "POH printed worked examples: within 3%",
+   5,
+   1,
+   [
+    "P04 gr25: got 945, expected 975"
+   ]
+  ],
+  [
+   "D Against the POH scan",
+   "Each guide line in step with the lines either side (within 4%)",
+   109,
+   0,
+   []
+  ],
+  [
+   "D Against the POH scan",
+   "Pressure-altitude lines in order, never crossing",
+   36,
+   0,
+   []
+  ],
+  [
+   "D Against the POH scan",
+   "Scan reader reproduces the POH worked examples within 2% (Fig 5-11: 3%)",
+   6,
+   0,
+   []
+  ],
+  [
+   "E Weight & balance",
+   "Take-off and landing weight and C.G.",
+   100,
+   0,
+   []
+  ],
+  [
+   "E Weight & balance",
+   "Limit messages (number raised)",
+   100,
+   0,
+   []
+  ],
+  [
+   "E Weight & balance",
+   "C.G. envelope plot position",
+   100,
+   0,
+   []
+  ],
+  [
+   "E Weight & balance",
+   "Full / Tabs buttons",
+   3,
+   0,
+   []
+  ],
+  [
+   "H Aircraft settings",
+   "Take-off and landing weight and C.G.",
+   20,
+   0,
+   []
+  ],
+  [
+   "H Aircraft settings",
+   "Limit messages (number raised)",
+   20,
+   0,
+   []
+  ],
+  [
+   "H Aircraft settings",
+   "C.G. envelope plot position",
+   20,
+   0,
+   []
+  ],
+  [
+   "H Aircraft settings",
+   "Full / Tabs buttons",
+   3,
+   0,
+   []
+  ],
+  [
+   "E Weight & balance",
+   "Club spreadsheet: same loading gives 1914 lb @ 86.35, 1866 lb @ 86.13",
+   1,
+   0,
+   []
+  ],
+  [
+   "F Fuel",
+   "Every line in USG, litres and lb",
+   92,
+   0,
+   []
+  ],
+  [
+   "F Fuel",
+   "Sufficient / reserve / usable flags",
+   92,
+   0,
+   []
+  ],
+  [
+   "F Fuel",
+   "Endurance",
+   92,
+   0,
+   []
+  ],
+  [
+   "G Nav legs",
+   "WCA, headings, groundspeed, time",
+   335,
+   0,
+   []
+  ],
+  [
+   "G Nav legs",
+   "Impossible legs refused",
+   35,
+   0,
+   []
+  ],
+  [
+   "H Aircraft settings",
+   "Default value matches source; change is saved and reaches the calculators",
+   38,
+   0,
+   []
+  ],
+  [
+   "H Aircraft settings",
+   "Reset one",
+   1,
+   0,
+   []
+  ],
+  [
+   "H Aircraft settings",
+   "Blank entry ignored",
+   1,
+   0,
+   []
+  ],
+  [
+   "H Aircraft settings",
+   "Reset all",
+   1,
+   0,
+   []
+  ],
+  [
+   "I Pre-flight page",
+   "Fuel required",
+   60,
+   0,
+   []
+  ],
+  [
+   "I Pre-flight page",
+   "Weights and C.G.",
+   60,
+   0,
+   []
+  ],
+  [
+   "I Pre-flight page",
+   "Take-off: warnings shown only when outside the chart",
+   60,
+   0,
+   []
+  ],
+  [
+   "I Pre-flight page",
+   "Take-off: required distance (weight from step 6)",
+   60,
+   0,
+   []
+  ],
+  [
+   "I Pre-flight page",
+   "Landing: warnings shown only when outside the chart",
+   60,
+   0,
+   []
+  ],
+  [
+   "I Pre-flight page",
+   "Landing: required distance (weight from step 6)",
+   60,
+   0,
+   []
+  ],
+  [
+   "I Pre-flight page",
+   "Summary marks distance too long or missing as failed",
+   60,
+   0,
+   []
+  ],
+  [
+   "J Blank or silly entries",
+   "Take-off / landing page: no distance, a message naming the box, no worksheet path; the other side unaffected",
+   66,
+   0,
+   []
+  ],
+  [
+   "J Blank or silly entries",
+   "Take-off / landing page: maths says why",
+   66,
+   0,
+   []
+  ],
+  [
+   "J Blank or silly entries",
+   "Pre-flight page: no distance, a message naming the box, no worksheet path; the other side unaffected",
+   19,
+   0,
+   []
+  ],
+  [
+   "J Blank or silly entries",
+   "Pre-flight page: summary marks it failed",
+   19,
+   0,
+   []
+  ],
+  [
+   "J Blank or silly entries",
+   "Pre-flight page: distance returns when the box is filled in",
+   19,
+   0,
+   []
+  ],
+  [
+   "J Blank or silly entries",
+   "Weight & balance page: blank needed box gives no result and names the box",
+   3,
+   0,
+   []
+  ],
+  [
+   "J Blank or silly entries",
+   "Weight & balance page: result returns when filled in",
+   6,
+   0,
+   []
+  ],
+  [
+   "J Blank or silly entries",
+   "Weight & balance page: blank passenger or baggage = typing 0",
+   3,
+   0,
+   []
+  ],
+  [
+   "J Blank or silly entries",
+   "Fuel page: blank needed box gives no result and names the box",
+   7,
+   0,
+   []
+  ],
+  [
+   "J Blank or silly entries",
+   "Fuel page: result returns when filled in",
+   8,
+   0,
+   []
+  ],
+  [
+   "J Blank or silly entries",
+   "Fuel page: blank fuel-flow override still uses the POH figure",
+   1,
+   0,
+   []
+  ],
+  [
+   "J Blank or silly entries",
+   "Pre-flight page, steps 5 to 7: blank needed box stops only the results that use it, and fails the summary",
+   7,
+   0,
+   []
+  ],
+  [
+   "J Blank or silly entries",
+   "Pre-flight page, steps 5 to 7: results return when filled in",
+   10,
+   0,
+   []
+  ],
+  [
+   "J Blank or silly entries",
+   "Pre-flight page, steps 5 to 7: blank passenger or baggage = typing 0",
+   3,
+   0,
+   []
+  ]
+ ]
+}
