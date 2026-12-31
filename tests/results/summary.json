@@ -602,6 +602,13 @@
    []
   ],
   [
+   "K Script versions",
+   "Every page links the current scripts and styles (else run stamp_version.py)",
+   6,
+   0,
+   []
+  ],
+  [
    "J Blank or silly entries",
    "Take-off / landing page: no distance, a message naming the box, no worksheet path; the other side unaffected",
    66,

@@ -30,12 +30,13 @@ Run on 31 Dec 2026 against the working copy (cold-weather, chart-limit, chart re
 | H. Aircraft settings | Every setting changed, saved, reset, and followed through to the calculators; 20 loadings re-run with all of them changed | 38 settings |
 | I. Pre-flight page | Random whole flights: fuel, weight and balance, take-off, landing and the summary | 60 |
 | J. Blank or silly entries | Every box a result needs left empty, on the take-off / landing, pre-flight, fuel and weight & balance pages; blank passengers and baggage; every factor empty, 0, negative or below 1 | 109 |
+| K. Script versions | Every page links the current version of the scripts, so a browser cannot mix a new page with old saved scripts | 6 pages |
 
 Not tested: phone layouts, other browsers, printing, the planning tick lists, and the climb chart (Fig 5-19), which you read yourself.
 
 ## 3. Results
 
-**113,893 checks: 113,892 passed, 1 failed.** Every row for groups B, C and E to J is in [results/results.csv](results/results.csv).
+**113,899 checks: 113,898 passed, 1 failed.** Every row for groups B, C and E to K is in [results/results.csv](results/results.csv).
 
 | Group | Check | Pass | Fail |
 |---|---|---:|---:|
@@ -117,6 +118,7 @@ Not tested: phone layouts, other browsers, printing, the planning tick lists, an
 | J Blank or silly entries | Pre-flight page, steps 5 to 7: blank needed box stops only the results that use it, and fails the summary | 7 | 0 |
 | J Blank or silly entries | Pre-flight page, steps 5 to 7: results return when filled in | 10 | 0 |
 | J Blank or silly entries | Pre-flight page, steps 5 to 7: blank passenger or baggage = typing 0 | 3 | 0 |
+| K Script versions | Every page links the current scripts and styles (else run stamp_version.py) | 6 | 0 |
 
 ### The failure that is left
 
@@ -214,4 +216,6 @@ python3 tests/run_tests.py               # all checks, about 30 seconds
 python3 tests/run_tests.py --pictures    # the 16 pictures (needs pillow)
 ```
 
-It needs Chrome, and works on a temporary copy of `tools/`. `scan_read.py` reads the POH charts again and needs the POH PDF, which must never be committed. Its `build` step rewrites `tools/gcezo-charts.js`; the check readings are kept in `scan_read.json`.
+After changing any script or style file in `tools/`, run `python3 tests/stamp_version.py` before committing. It updates the version number on the links in each page.
+
+The test runner needs Chrome, and works on a temporary copy of `tools/`. `scan_read.py` reads the POH charts again and needs the POH PDF, which must never be committed. Its `build` step rewrites `tools/gcezo-charts.js`; the check readings are kept in `scan_read.json`.

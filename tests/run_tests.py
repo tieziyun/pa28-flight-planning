@@ -4,6 +4,7 @@ spreadsheets and the project rules), with the worksheet drawings, and with the P
 Needs Python 3 and Chrome (set CHROME=... if it is not found). Pictures also need pillow. Works on a throwaway copy of tools/."""
 import json, math, os, pathlib, random, re, shutil, subprocess, sys, html, itertools, csv, collections
 from bisect import bisect_right
+import stamp_version
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parent; OUT = HERE / 'results'; OUT.mkdir(exist_ok=True)
@@ -361,6 +362,8 @@ def main():
             check(g, lab + ': required distance (weight from step 6)', near(u, r, .5) if d50 == d50 else 'No distance' in o[side]['b'][5], nm, o[side]['b'][5], round(r, 1)); fails.append(not r <= s['avail'])
         sm = [('bad' in c.split(), t) for c, t in o['sum']]; got_ = [any(b and t.startswith(l + ':') and ('vs' in t or 'no distance' in t) for b, t in sm) for l in ('Take-off', 'Landing')]
         check(g, 'Summary marks distance too long or missing as failed', got_ == fails, nm, got_, fails)
+    # K saved copies
+    for p in sorted((ROOT / 'tools').glob('*.html')): t = p.read_text(); check('K Script versions', 'Every page links the current scripts and styles (else run stamp_version.py)', '?v=' in t and t == stamp_version.stamped(t), p.name)
     # J blanks
     for pg, rs in (('Take-off / landing page', res['blank']), ('Pre-flight page', res['blankpre'])):
         for i, v, to, ld, txt, *back in rs:

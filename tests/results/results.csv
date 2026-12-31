@@ -11788,6 +11788,12 @@ C Worksheets,Landing worksheet: 50 ft and ground roll read off the bottom axis,R
 C Worksheets,Landing worksheet: printed labels,R60,"['over 50 ft 1044 ft', 'ground roll 546 ft']","[1044, 546]",PASS
 I Pre-flight page,Landing: required distance (weight from step 6),R60,455 m,455.2,PASS
 I Pre-flight page,Summary marks distance too long or missing as failed,R60,"[False, False]","[False, False]",PASS
+K Script versions,Every page links the current scripts and styles (else run stamp_version.py),fuel.html,,,PASS
+K Script versions,Every page links the current scripts and styles (else run stamp_version.py),nav-legs.html,,,PASS
+K Script versions,Every page links the current scripts and styles (else run stamp_version.py),performance.html,,,PASS
+K Script versions,Every page links the current scripts and styles (else run stamp_version.py),preflight.html,,,PASS
+K Script versions,Every page links the current scripts and styles (else run stamp_version.py),settings.html,,,PASS
+K Script versions,Every page links the current scripts and styles (else run stamp_version.py),weight-balance.html,,,PASS
 J Blank or silly entries,"Take-off / landing page: no distance, a message naming the box, no worksheet path; the other side unaffected","to_elev = """"",to: No distance – check the entries,No distance,PASS
 J Blank or silly entries,Take-off / landing page: maths says why,"to_elev = """"",Elevation is empty. No distance calculated. Each chart step: straight-line inter,,PASS
 J Blank or silly entries,"Take-off / landing page: no distance, a message naming the box, no worksheet path; the other side unaffected","to_qnh = """"",to: No distance – check the entries,No distance,PASS
